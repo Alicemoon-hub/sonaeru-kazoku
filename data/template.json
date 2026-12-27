@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-27",
+  "sources": {
+    "maff": "農林水産省「aff 2026年3月号」（2026年12月27日確認）",
+    "cao": "内閣府「ぼうさい 第111号」（掲載日不明、2026年12月27日確認）",
+    "nishinomiya": "西宮市「日頃の備え」（2026年1月23日更新、2026年12月27日確認）",
+    "jgka": "日本ガス石油機器工業会の発表（2023年10月2日、2026年12月27日確認）",
+    "meiji": "明治「赤ちゃんのための準備リスト」（掲載日不明、2026年12月27日確認）",
+    "meguro": "目黒区「離乳食の進め方の目安」（2021年6月4日更新、2026年12月27日確認）"
+  },
+  "locations": [
+    { "id": "loc-entrance", "name": "玄関", "kind": "home" },
+    { "id": "loc-bedroom", "name": "寝室", "kind": "home" },
+    { "id": "loc-kitchen", "name": "キッチン", "kind": "home" },
+    { "id": "loc-toilet", "name": "トイレ・洗面所", "kind": "home" },
+    { "id": "loc-storage", "name": "物置・押入れ", "kind": "home" },
+    { "id": "loc-bag", "name": "持ち出し袋", "kind": "bag", "detail": "玄関" },
+    { "id": "loc-car", "name": "車", "kind": "offsite" },
+    { "id": "loc-work", "name": "職場", "kind": "offsite" },
+    { "id": "loc-school", "name": "学校", "kind": "offsite" }
+  ],
+  "items": [
+    { "id": "water", "name": "飲料水", "category": "water", "unit": "L", "packLabel": "本", "packSize": 2, "rule": "perDay", "perPersonPerDay": 3, "targetTypes": ["adult", "elder", "child", "infant"], "shopType": "スーパー", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "spread": true, "note": "飲用と調理用で1人1日3L。トイレや手洗いの水、赤ちゃんのミルク用は別に用意します。", "source": "maff" },
+    { "id": "staple", "name": "主食", "category": "food", "unit": "食", "packLabel": "食", "packSize": 1, "rule": "perDay", "perPersonPerDay": 3, "targetTypes": ["adult", "elder", "child"], "shopType": "スーパー", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "アルファ米、パックご飯、乾麺など。乳幼児は離乳食で別に数えます。" },
+    { "id": "side", "name": "おかず", "category": "food", "unit": "品", "packLabel": "品", "packSize": 1, "rule": "perDay", "perPersonPerDay": 3, "targetTypes": ["adult", "elder", "child"], "shopType": "スーパー", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "レトルト、缶詰など。ふだんの食事で使い、減ったら買い足します。" },
+    { "id": "gas", "name": "カセットボンベ", "category": "cooking", "unit": "本", "packLabel": "本", "packSize": 1, "rule": "perWeek", "perPersonPerWeek": 6, "targetTypes": ["adult", "elder", "child", "infant"], "shopType": "ホームセンター", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "1人1週間で約6本を人数分にした数です。まとめて調理する、火を使わない食品を増やすなどで減らせるので、多すぎるときは必要な数を手で変えてください。製造から約7年が交換の目安（日本ガス石油機器工業会、2023年10月2日）。", "source": "maff" },
+    { "id": "stove", "name": "カセットこんろ", "category": "cooking", "unit": "台", "packLabel": "台", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "ホームセンター", "priority": 2, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "製造から約10年が交換の目安です。", "source": "jgka" },
+    { "id": "wrap", "name": "ラップ・紙皿", "category": "cooking", "unit": "組", "packLabel": "組", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "100円ショップ", "priority": 3, "recommendedLocation": "loc-kitchen", "note": "皿にラップを敷くと、洗う水を減らせます。" },
+    { "id": "toilet", "name": "簡易トイレ", "category": "toilet", "unit": "回", "packLabel": "回分", "packSize": 1, "rule": "perDay", "perPersonPerDay": 5, "targetTypes": ["adult", "elder", "child"], "shopType": "ホームセンター", "priority": 1, "recommendedLocation": "loc-toilet", "hasExpiry": true, "note": "おむつを使う乳幼児は数えていません。凝固剤と処理袋がそろっているか確かめてください。", "source": "cao" },
+    { "id": "sanitizer", "name": "手指の消毒液", "category": "toilet", "unit": "本", "packLabel": "本", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "ドラッグストア", "priority": 2, "recommendedLocation": "loc-toilet", "hasExpiry": true },
+    { "id": "paper", "name": "トイレットペーパー", "category": "toilet", "unit": "ロール", "packLabel": "ロール", "packSize": 1, "rule": "fixed", "base": 12, "shopType": "ドラッグストア", "priority": 3, "recommendedLocation": "loc-toilet" },
+    { "id": "bodywipe", "name": "体ふきシート", "category": "toilet", "unit": "パック", "packLabel": "パック", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child"], "shopType": "ドラッグストア", "priority": 3, "recommendedLocation": "loc-toilet" },
+    { "id": "light", "name": "懐中電灯", "category": "power", "unit": "個", "packLabel": "個", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child"], "shopType": "ホームセンター", "priority": 1, "recommendedLocation": "loc-bedroom", "checkIntervalDays": 180, "checkText": "点灯するか確かめる", "spread": true },
+    { "id": "battery", "name": "乾電池", "category": "power", "unit": "本", "packLabel": "本", "packSize": 1, "rule": "fixed", "base": 20, "shopType": "100円ショップ", "priority": 2, "recommendedLocation": "loc-storage", "hasExpiry": true, "spread": true, "note": "使う機器に合う大きさか確かめてください。" },
+    { "id": "mobilebattery", "name": "モバイルバッテリー", "category": "power", "unit": "台", "packLabel": "台", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder"], "shopType": "通販", "priority": 1, "recommendedLocation": "loc-bedroom", "checkIntervalDays": 90, "checkText": "充電する" },
+    { "id": "radio", "name": "携帯ラジオ", "category": "power", "unit": "台", "packLabel": "台", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "ホームセンター", "priority": 2, "recommendedLocation": "loc-bedroom", "checkIntervalDays": 180, "checkText": "音が出るか確かめる" },
+    { "id": "milk", "name": "液体ミルク", "category": "baby", "unit": "回", "packLabel": "缶", "packSize": 1, "rule": "milk", "targetTypes": ["infant"], "shopType": "ドラッグストア", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "1歳未満は1日5回（1回1缶）で計算します。新生児は回数が多く、母乳の子はいらないこともあるので、ふだんの回数に合わせて必要な数を変えてください。", "source": "meiji" },
+    { "id": "babyfood", "name": "離乳食", "category": "baby", "unit": "食", "packLabel": "食", "packSize": 1, "rule": "babyfood", "targetTypes": ["infant"], "shopType": "ドラッグストア", "priority": 1, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "生後5〜6か月は1日1回、7〜8か月は2回、9か月からは3回で計算します。", "source": "meguro" },
+    { "id": "diaper", "name": "紙おむつ", "category": "baby", "unit": "枚", "packLabel": "枚", "packSize": 1, "rule": "perDay", "perPersonPerDay": 8, "targetTypes": ["infant"], "shopType": "ドラッグストア", "priority": 1, "recommendedLocation": "loc-storage", "checkIntervalDays": 182, "checkText": "サイズが合っているか確かめる", "isSize": true, "note": "1日8枚は出典を確かめられていない仮の数です。月齢が低いほど多く使うので、ふだんの枚数に合わせて変えてください。" },
+    { "id": "babywipe", "name": "おしりふき", "category": "baby", "unit": "パック", "packLabel": "パック", "packSize": 1, "rule": "perDay", "perPersonPerDay": 1, "targetTypes": ["infant"], "shopType": "ドラッグストア", "priority": 2, "recommendedLocation": "loc-storage", "note": "3日で3パック程度が目安です。", "source": "meiji" },
+    { "id": "firstaid", "name": "救急セット", "category": "safety", "unit": "組", "packLabel": "組", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "ドラッグストア", "priority": 2, "recommendedLocation": "loc-storage", "hasExpiry": true },
+    { "id": "helmet", "name": "ヘルメット", "category": "safety", "unit": "個", "packLabel": "個", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child"], "shopType": "ホームセンター", "priority": 2, "recommendedLocation": "loc-entrance" },
+    { "id": "shoes", "name": "枕元の靴・スリッパ", "category": "safety", "unit": "足", "packLabel": "足", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child"], "shopType": "100円ショップ", "priority": 1, "recommendedLocation": "loc-bedroom", "note": "夜の地震で、割れたガラスから足を守ります。" },
+    { "id": "whistle", "name": "笛", "category": "safety", "unit": "個", "packLabel": "個", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child"], "shopType": "100円ショップ", "priority": 2, "recommendedLocation": "loc-bedroom" },
+    { "id": "extinguisher", "name": "消火器", "category": "safety", "unit": "本", "packLabel": "本", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "ホームセンター", "priority": 2, "recommendedLocation": "loc-kitchen", "hasExpiry": true, "note": "本体に書かれた使用期限を登録してください。" },
+    { "id": "blanket", "name": "毛布・寝袋", "category": "living", "unit": "枚", "packLabel": "枚", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["adult", "elder", "child", "infant"], "shopType": "ホームセンター", "priority": 2, "recommendedLocation": "loc-storage" },
+    { "id": "warmer", "name": "使い捨てカイロ", "category": "living", "unit": "個", "packLabel": "個", "packSize": 1, "rule": "perPerson", "base": 10, "targetTypes": ["adult", "elder", "child"], "shopType": "ドラッグストア", "priority": 3, "recommendedLocation": "loc-storage", "hasExpiry": true },
+    { "id": "kidswear", "name": "子どもの服・靴", "category": "living", "unit": "組", "packLabel": "組", "packSize": 1, "rule": "perPerson", "base": 1, "targetTypes": ["child", "infant"], "shopType": "スーパー", "priority": 3, "recommendedLocation": "loc-storage", "checkIntervalDays": 182, "checkText": "サイズが合っているか確かめる", "isSize": true },
+    { "id": "cash", "name": "現金（小銭も）", "category": "living", "unit": "組", "packLabel": "組", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "その他", "priority": 2, "recommendedLocation": "loc-bag", "countAnywhere": true, "note": "停電するとカードや電子マネーが使えないことがあります。" },
+    { "id": "papers", "name": "書類の控え", "category": "living", "unit": "組", "packLabel": "組", "packSize": 1, "rule": "fixed", "base": 1, "shopType": "その他", "priority": 2, "recommendedLocation": "loc-bag", "countAnywhere": true, "note": "保険証、通帳、免許証などの写し。" }
+  ],
+  "bags": {
+    "adult": [["飲料水 500mL 2本", 1000], ["食べ物 3食分", 500], ["携帯ライト", 150], ["モバイルバッテリー", 200], ["携帯トイレ 5回分", 200], ["救急セット", 200], ["雨具", 300], ["着替え・下着", 600], ["タオル", 150], ["軍手", 50], ["マスク・消毒液", 150], ["現金・書類の控え", 100], ["笛", 10]],
+    "elder": [["飲料水 500mL 1本", 500], ["食べ物 3食分", 400], ["携帯ライト", 150], ["携帯トイレ 5回分", 200], ["雨具", 300], ["着替え・下着", 500], ["タオル", 100], ["マスク・消毒液", 100], ["家族の連絡先の紙", 10], ["笛", 10]],
+    "child": [["飲料水 500mL 1本", 500], ["食べ物・おやつ", 200], ["携帯ライト", 100], ["携帯トイレ 2回分", 80], ["雨具", 200], ["着替え・下着", 400], ["マスク", 20], ["家族の連絡先の紙", 10], ["笛", 10]],
+    "infant": [["紙おむつ 10枚", 300], ["おしりふき", 300], ["液体ミルク 3缶", 850], ["哺乳びん・紙コップ", 150], ["離乳食・スプーン", 300], ["着替え", 200], ["抱っこひも", 600], ["母子健康手帳の控え", 50]]
+  }
+}
