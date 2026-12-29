@@ -2,7 +2,7 @@
 import { S, KINDS, commit, newId, saveSetting, setting } from './store.js';
 import { defaultBag } from './actions.js';
 import { basicFields, needsFields } from './forms.js';
-import { html, icon, options, checked } from './ui.js';
+import { html, icon, buddy, options, checked } from './ui.js';
 import { localDate } from './calc.js';
 
 const SAMPLE = [['父', 'adult'], ['母', 'adult'], ['祖母', 'elder'], ['長男', 'child'], ['長女', 'child'], ['次男', 'infant']];
@@ -26,7 +26,7 @@ const frame = (body, nextLabel) => html`<header class="wizard-head"><h1>${STEPS[
 
 export function wizardView() {
   if (W.step === 0) {
-    return html`<header class="welcome"><img src="./icons/icon-192.png" alt="" width="88" height="88"><h1>そなえる家族</h1><p>家の備えが、何日分あるか、どこにあるか、いつまで使えるかがわかります。</p></header><main>
+    return html`<header class="welcome"><div class="buddies">${buddy('water', 1)}${buddy('staple', 1)}${buddy('toilet', 1)}</div><h1>そなえる家族</h1><p>家の備えが、何日分あるか、どこにあるか、いつまで使えるかがわかります。</p></header><main>
       ${isInstalled() ? '' : html`<section class="note strong-note"><h2>先にホーム画面へ追加してください</h2><p>${isIphone ? 'iPhoneでは、Safariで開いたまま使うと、しばらく使わないうちに記録が消されることがあります。共有ボタンから「ホーム画面に追加」を選び、できたアイコンから開き直してください。' : 'スマホでは、ブラウザのメニューから「ホーム画面に追加」を選び、できたアイコンから開くと、圏外でもすぐ開けます。'}</p></section>`}
       <button type="button" class="strong wide" data-act="wizard-start">はじめる</button>
       <label class="file wide">家族からもらったファイルを読み込む<input type="file" id="import-file" accept=".json,application/json,text/plain"></label>

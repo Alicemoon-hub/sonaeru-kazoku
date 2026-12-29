@@ -1,7 +1,7 @@
 // 公開し直すたびに番号を上げる。上げないと家族の端末は古い画面のまま
-const CACHE_NAME = 'sonaeru-v1';
+const CACHE_NAME = 'sonaeru-v2';
 const APP_FILES = [
-  './', './index.html', './manifest.json', './css/style.css',
+  './', './index.html', './manifest.json', './css/style.css', './fonts/rounded.woff2',
   './js/app.js', './js/actions.js', './js/calc.js', './js/db.js', './js/files.js',
   './js/forms.js', './js/furigana.js', './js/store.js', './js/ui.js', './js/views.js', './js/wizard.js',
   './data/template.json',

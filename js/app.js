@@ -52,6 +52,8 @@ function render() {
   const top = key === shown ? scrollY : 0;
   const tab = PARENT[name] || name;
   document.body.className = [started ? `view-${name}` : 'wizard', setting('viewer', false) ? 'viewer' : ''].join(' ');
+  // 端末の上の帯を、画面のいちばん上の色に合わせる
+  document.querySelector('meta[name=theme-color]').content = !started || name === 'home' ? '#d8ceff' : name === 'emergency' ? '#ffd21f' : '#f3efff';
   document.documentElement.classList.toggle('large', setting('large', false));
   app.innerHTML = (started ? html`${screen(name, id)}${name === 'emergency' ? '' : html`<nav class="tabs" aria-label="画面の切り替え">${TABS.map(([path, label, ic]) => html`<a href="#${path}" ${tab === path ? html`aria-current="page"` : ''}>${icon(ic)}<span>${label}</span></a>`)}</nav>`}` : Z.wizardView()).text;
   document.title = `${app.querySelector('h1')?.textContent || ''}｜そなえる家族`;

@@ -8,14 +8,14 @@ import {
 } from './calc.js';
 import { ACTIONS } from './actions.js';
 import { photosOf, photoUrl } from './files.js';
-import { html, icon, jpDate, jpDateTime, num, kg, options, checked } from './ui.js';
+import { html, icon, buddy, memberFace, jpDate, jpDateTime, num, kg, options, checked } from './ui.js';
 
 export const filters = { status: 'all', category: 'all', word: '', priority: 'all', logs: 40 };
 
 const link = (path) => `#${path}`;
 const itemLink = (id) => `#item/${encodeURIComponent(id)}`;
-const page = (title, back, body) => html`<header class="bar">${back ? html`<a class="back" href="${link(back)}">${icon('back')}<span>戻る</span></a>` : ''}
-  <h1>${title}</h1><a class="to-emergency" href="#emergency">${icon('alert')}<span>緊急時</span></a></header><main>${body}</main>`;
+const page = (title, back, body) => html`<header class="bar">${back ? html`<a class="back" href="${link(back)}">${icon('back')}<span>戻る</span></a>` : html`<h1>${title}</h1>`}
+  <a class="to-emergency" href="#emergency">${icon('alert')}<span>緊急時</span></a></header>${back ? html`<h1 class="title">${title}</h1>` : ''}<main>${body}</main>`;
 const packs = (item, amount) => {
   const n = ceilSafe(amount / (item.packSize || 1));
   return item.packLabel === item.unit && Number(item.packSize) === 1 ? '' : `（${num(item.packSize)}${item.unit}で${num(n)}${item.packLabel}）`;
@@ -74,7 +74,7 @@ export function alerts() {
   return list;
 }
 
-function pillar(id, name, iconName) {
+function pillar(id, name) {
   const item = byId('items', id);
   if (!item || item.hidden) return '';
   const total = home().stockDays;
@@ -82,10 +82,10 @@ function pillar(id, name, iconName) {
   if (!(perDay > 0)) return '';
   const days = availableAmount(item, S.stocks, homeIds()) / perDay;
   const shown = Math.floor(days * 10 + 1e-6) / 10;
-  return html`<a class="pillar" href="${itemLink(id)}">
-    <span class="pillar-name">${icon(iconName)}${name}</span>
+  return html`<a class="pillar c-${item.category}" href="${itemLink(id)}">
+    ${buddy(id, days / total)}<span class="pillar-name">${name}</span>
     <span class="pillar-days"><b>${num(Math.min(shown, 999))}</b>日分</span>
-    <span class="ticks" style="--n:${total}" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i style="--f:${Math.round(Math.max(0, Math.min(1, days - i)) * 100)}%"></i>`)}</span>
+    <span class="ticks" style="--n:${Math.min(total, 7)}" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i style="--f:${Math.round(Math.max(0, Math.min(1, days - i)) * 100)}%"></i>`)}</span>
   </a>`;
 }
 
@@ -97,7 +97,7 @@ export function homeView() {
   const next = checkSchedule(S.items, S.stocks).find((c) => c.due > localDate());
   const cats = Object.entries(CATEGORIES).map(([key, name]) => ({ key, name, rate: averageRate(items.filter((i) => i.category === key), S.stocks, ids) })).filter((c) => c.rate !== null);
   return html`<header class="hero"><div class="hero-top"><h1>${home().name}の備え</h1><p>${S.members.length}人で${home().stockDays}日分が目標</p></div>
-    <div class="pillars">${pillar('water', '飲み水', 'water')}${pillar('staple', '主食', 'food')}${pillar('toilet', 'トイレ', 'toilet')}</div></header>
+    <div class="pillars">${pillar('water', '飲み水')}${pillar('staple', '主食')}${pillar('toilet', 'トイレ')}</div></header>
   <main>
     <a class="emergency-button" href="#emergency">${icon('alert')}<span>緊急時モードを開く</span></a>
     ${isViewer() ? html`<p class="note">この端末は「見るだけ」です。${jpDateTime(setting('dataUpdatedAt'))}時点の内容です。</p>` : ''}
@@ -105,8 +105,8 @@ export function homeView() {
       : html`<p class="calm">${icon('check')}今すぐやることはありません。${next ? `次の点検は${jpDate(next.due)}（${next.item.name}）です。` : ''}</p>`}</section>
     <section><h2>そろい具合</h2>
       <div class="overall"><p><b>${percent(overall ?? 0)}</b>%<span>全体</span></p><p><b>${short}</b>件<span>不足している品</span></p></div>
-      <ul class="cats">${cats.map((c) => html`<li><a href="#stock" data-act="filter-category" data-value="${c.key}">
-        <span class="cat-name">${icon(c.key)}${c.name}</span><span class="meter"><i style="width:${percent(c.rate)}%"></i></span><span class="cat-rate">${percent(c.rate)}%</span></a></li>`)}</ul>
+      <ul class="cats">${cats.map((c) => html`<li><a class="c-${c.key} fill" style="--f:${percent(c.rate)}%" href="#stock" data-act="filter-category" data-value="${c.key}">
+        ${icon(c.key)}<span class="cat-name">${c.name}</span><span class="cat-rate">${percent(c.rate)}%</span></a></li>`)}</ul>
       <p class="hint">家に置いてある、期限内の品だけを数えています。</p></section>
   </main>`;
 }
@@ -114,11 +114,11 @@ export function homeView() {
 export function itemRow(item) {
   const st = status(item), have = availableAmount(item, S.stocks, homeIds());
   const hasLot = S.stocks.some((s) => s.itemId === item.id && s.qty > 0);
-  return html`<li class="item"><a href="${itemLink(item.id)}"><span class="item-icon">${icon(item.category)}</span>
+  return html`<li class="item c-${item.category}"><a class="fill" style="--f:${percent(fillRate(item, S.stocks, homeIds()) ?? 0)}%" href="${itemLink(item.id)}"><span class="item-icon">${icon(item.category)}</span>
     <span class="item-main"><b>${item.name}</b><span class="item-nums">${num(have)}${item.unit}${item.requiredQty > 0 ? ` ／ ${num(item.requiredQty)}${item.unit}` : ''}</span>
     <span>${badge(st)}${st.lack ? html`<span class="lack">あと${num(st.lack)}${item.unit}</span>` : ''}</span></span></a>
     <span class="item-buttons edit"><button type="button" data-act="use" data-id="${item.id}" ${hasLot ? '' : html`disabled`}>${icon('minus')}使った</button>
-    <button type="button" class="strong" data-act="buy" data-id="${item.id}">${icon('plus')}買った</button></span></li>`;
+    <button type="button" class="${st.code === 'ok' ? '' : 'strong'}" data-act="buy" data-id="${item.id}">${icon('plus')}買った</button></span></li>`;
 }
 
 export function stockList() {
@@ -135,8 +135,8 @@ export function stockView() {
   return page('在庫', '', html`
     <div class="filters"><div class="segments" role="group" aria-label="状態で絞り込む">${[['all', 'すべて'], ['short', '不足'], ['soon', '期限が近い'], ['hidden', '外した品']].map(([v, l]) =>
       html`<button type="button" data-act="filter-status" data-value="${v}" aria-pressed="${filters.status === v ? 'true' : 'false'}">${l}</button>`)}</div>
-      <label>種類<select id="filter-category">${options([['all', 'すべての種類'], ...Object.entries(CATEGORIES)], filters.category)}</select></label>
-      <label>品名でさがす<input id="filter-word" type="search" value="${filters.word}" autocomplete="off"></label></div>
+      <div class="pair"><label>種類<select id="filter-category">${options([['all', 'すべての種類'], ...Object.entries(CATEGORIES)], filters.category)}</select></label>
+      <label>品名でさがす<input id="filter-word" type="search" value="${filters.word}" autocomplete="off"></label></div></div>
     <div id="stock-list">${stockList()}</div>
     <button type="button" class="wide edit" data-act="new-item">${icon('plus')}リストにない品を足す</button>`);
 }
@@ -166,7 +166,7 @@ export function itemView(id) {
   const guess = ['milk', 'babyfood'].includes(item.rule) && !item.isManual ? noBirth() : [];
   const check = checkSchedule(S.items, S.stocks).find((c) => c.item.id === id);
   return page(item.name, 'stock', html`
-    <section class="summary"><p class="big">${num(have)}${item.unit}<span>／ ${num(item.requiredQty)}${item.unit}</span></p><p>${badge(st)}${st.lack ? html`<b class="lack">あと${num(st.lack)}${item.unit}${packs(item, st.lack)}</b>` : ''}</p>
+    <section class="summary c-${item.category} fill" style="--f:${percent(fillRate(item, S.stocks, homeIds()) ?? 0)}%"><p class="big">${num(have)}${item.unit}<span>／ ${num(item.requiredQty)}${item.unit}</span></p><p>${badge(st)}${st.lack ? html`<b class="lack">あと${num(st.lack)}${item.unit}${packs(item, st.lack)}</b>` : ''}</p>
       ${item.requiredQty > 0 ? html`<p class="sub">必要な数は${num(item.requiredQty)}${item.unit}${packs(item, item.requiredQty)}。${item.isManual ? '手で決めた数です。' : `${S.members.length}人・${home().stockDays}日分の設定から計算しました。`}</p>` : ''}
       ${expired ? html`<p class="sub">ほかに期限切れが${num(expired)}${item.unit}あります。数に入れていません。</p>` : ''}
       ${outside && !item.countAnywhere ? html`<p class="sub">ほかに家の外や持ち出し袋に${num(outside)}${item.unit}あります。数に入れていません。</p>` : ''}
@@ -210,6 +210,8 @@ const GUIDE = [
   ['車・職場・学校', '水、軽食、歩きやすい靴、モバイルバッテリー', '外出先や帰れないときに使います。車内は高温になるため、置いてよい品か表示を確かめてください。']
 ];
 
+const PLACE_LOOK = { 'loc-entrance': ['door', 'food'], 'loc-bedroom': ['bed', 'baby'], 'loc-kitchen': ['cooking', 'cooking'], 'loc-toilet': ['toilet', 'toilet'], 'loc-storage': ['stock', 'living'],
+  home: ['home', 'safety'], bag: ['living', 'food'], offsite: ['places', 'water'] };
 export function placesView() {
   const count = (id) => S.stocks.filter((s) => s.locationId === id && s.qty > 0).length;
   const advice = concentrated(S.items, S.stocks, homeIds());
@@ -217,7 +219,7 @@ export function placesView() {
     ${advice.length ? html`<section><h2>分けて置きましょう</h2><ul class="alerts">${advice.map((a) => html`<li><a class="warn" href="${itemLink(a.item.id)}"><b>${a.item.name}が${locationName(a.locationId)}だけにあります</b><span>その部屋に入れないと使えません。一部を別の部屋へ移すと安心です。</span></a></li>`)}</ul></section>` : ''}
     ${Object.entries(KINDS).map(([kind, name]) => {
       const list = S.locations.filter((l) => l.kind === kind);
-      return list.length ? html`<section><h2>${name}</h2><ul class="links">${list.map((l) => html`<li><a href="#place/${encodeURIComponent(l.id)}"><span><b>${l.name}</b>${l.detail ? html`<span class="sub">${l.detail}</span>` : ''}</span><span>${count(l.id)}件</span>${icon('next')}</a></li>`)}</ul></section>` : '';
+      return list.length ? html`<section><h2>${name}</h2><ul class="links">${list.map((l) => html`<li><a href="#place/${encodeURIComponent(l.id)}"><i class="tile c-${(PLACE_LOOK[l.id] || PLACE_LOOK[kind])[1]}">${icon((PLACE_LOOK[l.id] || PLACE_LOOK[kind])[0])}</i><span><b>${l.name}</b>${l.detail ? html`<span class="sub">${l.detail}</span>` : ''}</span><span>${count(l.id)}件</span>${icon('next')}</a></li>`)}</ul></section>` : '';
     })}
     <button type="button" class="wide edit" data-act="edit-place">${icon('plus')}場所を足す</button>
     <section><h2>置き場所の目安</h2><dl class="guide">${GUIDE.map(([place, things, why]) => html`<dt>${place}</dt><dd><b>${things}</b><span>${why}</span></dd>`)}</dl></section>`);
@@ -246,16 +248,16 @@ export function photoView(id) {
 }
 
 export function moreView() {
-  const rows = [['family', '家族と持ち出し袋', '薬・アレルギーなどの登録、袋の中身'], ['evac', '避難場所と連絡先', '避難所、集合場所、171の使い方'], ['expiry', '期限と点検', '期限が近い順の一覧、点検の記録'],
-    ['history', '記録の一覧', '買った・使ったの記録と修正'], ['print', '紙に印刷する', '電池が切れたときの控え'], ['backup', '控えと家族への共有', 'ファイルの書き出し・読み込み'], ['settings', '設定', '日数、知らせ方、文字の大きさ']];
-  return page('その他', '', html`<ul class="links tall">${rows.map(([p, t, d]) => html`<li><a href="#${p}"><span><b>${t}</b><span class="sub">${d}</span></span>${icon('next')}</a></li>`)}</ul>`);
+  const rows = [['family', '家族と持ち出し袋', '薬・アレルギーなどの登録、袋の中身', 'family', 'water'], ['evac', '避難場所と連絡先', '避難所、集合場所、171の使い方', 'places', 'toilet'], ['expiry', '期限と点検', '期限が近い順の一覧、点検の記録', 'clock', 'food'],
+    ['history', '記録の一覧', '買った・使ったの記録と修正', 'history', 'safety'], ['print', '紙に印刷する', '電池が切れたときの控え', 'print', 'power'], ['backup', '控えと家族への共有', 'ファイルの書き出し・読み込み', 'share', 'baby'], ['settings', '設定', '日数、知らせ方、文字の大きさ', 'settings', 'living']];
+  return page('その他', '', html`<ul class="links tall menu">${rows.map(([p, t, d, ic, c]) => html`<li><a href="#${p}"><i class="tile c-${c}">${icon(ic)}</i><span><b>${t}</b><span class="sub">${d}</span></span>${icon('next')}</a></li>`)}</ul>`);
 }
 
 export function expiryView() {
   const rows = expiryRows(S.stocks), checks = checkSchedule(S.items, S.stocks);
   const future = rows.filter((s) => s.expiryDate >= localDate());
   return page('期限と点検', 'more', html`
-    <section><h2>期限が近い順</h2>${rows.length ? html`<ul class="lots">${rows.map((s) => html`<li class="lot"><div><b><a href="${itemLink(s.itemId)}">${s.itemName}</a>　${num(s.qty)}${lotUnit(s)}</b><span class="sub">${jpDate(s.expiryDate)} ${expiryBadge(s.expiryDate)}</span><span class="sub">${locationName(s.locationId)}</span></div>
+    <section><h2>期限が近い順</h2>${rows.length ? html`<ul class="lots">${rows.map((s) => html`<li class="lot ${s.expiryDate < localDate() ? 'expired' : ''}"><div><b><a href="${itemLink(s.itemId)}">${s.itemName}</a>　${num(s.qty)}${lotUnit(s)}</b><span class="sub">${jpDate(s.expiryDate)} ${expiryBadge(s.expiryDate)}</span><span class="sub">${locationName(s.locationId)}</span></div>
       <div class="lot-buttons edit"><button type="button" data-act="use" data-stock="${s.id}" aria-label="${lotName(s)}を使った・捨てた">使った・捨てた</button></div></li>`)}</ul>
       ${future.length ? html`<button type="button" class="wide" data-act="calendar-all">期限をまとめてカレンダーに入れる</button><p class="hint">30日前と7日前の朝9時に知らせる予定として入ります。機種によって動きが違うことがあるので、入ったあとに一度確かめてください。薬などの品名は、カレンダーには出しません。</p>` : ''}`
       : html`<p class="empty">期限のある在庫はまだありません。</p>`}</section>
@@ -266,16 +268,16 @@ export function expiryView() {
 export function historyView() {
   const logs = [...S.logs].sort((a, b) => b.at.localeCompare(a.at));
   const where = (l) => l.action === 'move' ? `${locationName(l.fromLocationId)}から${locationName(l.toLocationId)}へ` : l.toLocationId ? locationName(l.toLocationId) : l.fromLocationId ? locationName(l.fromLocationId) : '';
-  return page('記録の一覧', 'more', html`${logs.length ? html`<ul class="lots">${logs.slice(0, filters.logs).map((l) => html`<li class="lot ${l.isUndone ? 'undone' : ''}"><div><b>${l.itemName}を${ACTIONS[l.action] ?? '記録した'}　${l.action === 'adjust' ? (l.qty ? `${l.qty > 0 ? '＋' : '－'}${Math.abs(l.qty)}` : '期限など') : num(l.qty)}</b><span class="sub">${jpDateTime(l.at)}${memberName(l.by) ? `　${memberName(l.by)}` : ''}</span><span class="sub">${where(l)}${l.isUndone ? '　取り消し済み' : l.fixedAt ? '　あとで修正' : ''}</span></div>
+  return page('記録の一覧', 'more', html`${logs.length ? html`<ul class="lots">${logs.slice(0, filters.logs).map((l) => html`<li class="lot side ${l.isUndone ? 'undone' : ''}"><div><b>${l.itemName}を${ACTIONS[l.action] ?? '記録した'}　${l.action === 'adjust' ? (l.qty ? `${l.qty > 0 ? '＋' : '－'}${Math.abs(l.qty)}` : '期限など') : num(l.qty)}</b><span class="sub">${jpDateTime(l.at)}${memberName(l.by) ? `　${memberName(l.by)}` : ''}</span><span class="sub">${where(l)}${l.isUndone ? '　取り消し済み' : l.fixedAt ? '　あとで修正' : ''}</span></div>
     ${l.isUndone ? '' : html`<div class="lot-buttons edit"><button type="button" data-act="fix-log" data-id="${l.id}">直す</button></div>`}</li>`)}</ul>
     ${logs.length > filters.logs ? html`<button type="button" class="wide" data-act="more-logs">もっと見る</button>` : ''}` : html`<p class="empty">まだ記録はありません。${isViewer() ? '' : '「買った」「使った」を押すと、ここに残ります。'}</p>`}`);
 }
 
 const bagOf = (id) => S.goBags.filter((b) => b.memberId === id);
 export function familyView() {
-  return page('家族と持ち出し袋', 'more', html`<ul class="links tall">${S.members.map((m) => {
+  return page('家族と持ち出し袋', 'more', html`<ul class="links tall">${S.members.map((m, i) => {
     const bag = bagOf(m.id), done = bag.filter((b) => b.isPacked).length;
-    return html`<li><a href="#member/${encodeURIComponent(m.id)}"><span><b>${m.name}</b><span class="sub">${TYPES[m.type]}</span></span><span>袋 ${done}/${bag.length}</span>${icon('next')}</a></li>`;
+    return html`<li><a href="#member/${encodeURIComponent(m.id)}">${memberFace(i, m.type)}<span><b>${m.name}</b><span class="sub">${TYPES[m.type]}</span></span><span>袋 ${done}/${bag.length}</span>${icon('next')}</a></li>`;
   })}</ul><button type="button" class="wide edit" data-act="edit-member">${icon('plus')}家族を足す</button>`);
 }
 
@@ -287,7 +289,7 @@ export function memberView(id) {
   const max = Number(m.bagMaxWeight) || 0, over = max && total > max * 1000;
   const months = ageMonths(m.birthDate);
   const needs = [...(m.needs || []).filter((c) => NEEDS[c]).map((c) => NEEDS[c].label), ...(m.medicines || []).map((x) => `${x.name}（1日${x.perDay}${x.unit}）`), ...(m.allergies ? [`アレルギー：${m.allergies}`] : [])];
-  return page(m.name, 'family', html`<p>${TYPES[m.type]}${months !== null ? `、${months < 36 ? `${months}か月` : `${Math.floor(months / 12)}歳`}` : ''}</p>
+  return page(m.name, 'family', html`<p class="who">${memberFace(S.members.indexOf(m), m.type)}${TYPES[m.type]}${months !== null ? `、${months < 36 ? `${months}か月` : `${Math.floor(months / 12)}歳`}` : ''}</p>
     <section><h2>薬・アレルギーなど</h2>${needs.length ? html`<ul class="plain-list">${needs.map((n) => html`<li>${n}</li>`)}</ul>` : html`<p class="${healthMissing() ? 'note' : 'empty'}">${healthMissing() ? '読み込んだファイルに健康情報が入っていないため、この端末ではわかりません。「ない」という意味ではありません。記録している家族に確かめてください。' : '登録はありません。登録すると、必要な品がリストと袋に入ります。'}</p>`}
       <button type="button" class="wide edit" data-act="edit-member" data-id="${id}">登録内容を変える</button></section>
     <section><h2>持ち出し袋</h2>
